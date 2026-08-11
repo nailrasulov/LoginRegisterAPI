@@ -52,7 +52,7 @@ namespace LoReg.API.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if(userIdClaim==null || !int.TryParse(userIdClaim, out var userId))
+            if (!int.TryParse(userIdClaim, out var userId))
             {
                 return Unauthorized();
             }
