@@ -21,13 +21,14 @@ namespace LoReg.Infrastructure.Security
         {
             _jwtSettings = jwtSettings.Value;
         }
-        public string GenerateAccessToken(User user)
+        public string GenerateAccessToken(int userId, string username, string fullName, string role)
         {
             var claims = new[]
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+                new Claim(ClaimTypes.Name, fullName),
+                new Claim("username", username),
+                new Claim(ClaimTypes.Role, role),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 

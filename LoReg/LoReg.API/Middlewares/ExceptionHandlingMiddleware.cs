@@ -32,7 +32,9 @@ namespace LoReg.API.Middlewares
             var (statusCode, message) = exception switch 
             {
                 UserAlreadyExistsException => (HttpStatusCode.Conflict, exception.Message),
+                UsernameAlreadyExistsException => (HttpStatusCode.Conflict, exception.Message),
                 InvalidCredentialsException => (HttpStatusCode.Unauthorized, exception.Message),
+                AccountLockedOutException => (HttpStatusCode.Unauthorized, exception.Message),
                 InvalidRefreshTokenException => (HttpStatusCode.BadRequest, exception.Message),
                 RefreshTokenReuseException => (HttpStatusCode.Unauthorized, exception.Message),
                 ArgumentException => (HttpStatusCode.BadRequest, exception.Message),  

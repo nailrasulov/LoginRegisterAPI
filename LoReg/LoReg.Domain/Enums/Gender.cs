@@ -4,10 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace LoReg.Application.DTO_s
+namespace LoReg.Domain.Enums
 {
-    public class LogoutRequestDto
+    public enum Gender
     {
-        public string RefreshToken { get; set; } = default!;
+        Kişi = 1,
+        Qadın = 2
     }
 }

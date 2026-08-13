@@ -1,6 +1,12 @@
 ﻿using System.Security.Claims;
 using LoReg.Application.DTO_s;
+using LoReg.Application.Features.Auth.Login;
+using LoReg.Application.Features.Auth.Logout;
+using LoReg.Application.Features.Auth.Me;
+using LoReg.Application.Features.Auth.Refresh;
+using LoReg.Application.Features.Auth.Register;
 using LoReg.Application.Interfaces;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,39 +17,39 @@ namespace LoReg.API.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly IAuthService _service;
+        private readonly IMediator _mediator;
 
-        public AuthController(IAuthService service)
+        public AuthController(IMediator mediator)
         {
-            _service = service;
+            _mediator = mediator;
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterUserDto dto)
+        public async Task<IActionResult> Register(RegisterUserCommand command)
         {
-            var result = await _service.RegisterAsync(dto); 
+            var result = await _mediator.Send(command); 
             return Ok(result);
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginUserDto dto)
+        public async Task<IActionResult> Login(LoginUserCommand command)
         {
-            var result = await _service.LoginAsync(dto);
+            var result = await _mediator.Send(command);
             return Ok(result);
         }
 
         [HttpPost("refresh")]
-        public async Task<IActionResult> Refresh(RefreshTokenRequestDto dto)
+        public async Task<IActionResult> Refresh(RefreshTokenCommand command)
         {
-            var result = await _service.RefreshTokenAsync(dto);
+            var result = await _mediator.Send(command);
             return Ok(result);
         }
 
         [HttpPost("logout")]
-        public async Task<IActionResult> Logout(LogoutRequestDto dto)
+        public async Task<IActionResult> Logout(LogoutCommand command)
         {
-            await _service.LogoutAsync(dto);
-            return Ok("Cixis edildi.");
+            await _mediator.Send(command);
+            return Ok("Çıxış edildi.");
         }
 
         [Authorize]
@@ -52,13 +58,15 @@ namespace LoReg.API.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if (!int.TryParse(userIdClaim, out var userId))
+            if (userIdClaim==null || !int.TryParse(userIdClaim, out var userId))
             {
                 return Unauthorized();
             }
 
-            var result = await _service.GetMeAsync(userId);
+            var result = await _mediator.Send(new GetMeQuery(userId));
             return Ok(result);
         }
+
+
     }
 }

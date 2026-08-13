@@ -17,7 +17,5 @@ namespace LoReg.Domain.Entities
 
         public bool IsExpired => DateTime.UtcNow>=ExpiresAt;
         public bool IsActive => !IsRevoked && !IsExpired;
-
-        public User User { get; set; } = default!;
     }
 }

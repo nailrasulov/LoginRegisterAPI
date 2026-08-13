@@ -10,9 +10,8 @@ namespace LoReg.Application.Interfaces
 {
     public interface ITokenService
     {
-        string GenerateAccessToken(User user);
+        string GenerateAccessToken(int userId, string username, string fullName, string role);
+        string GenerateRefreshToken();
 
-        string GenerateRefreshToken(); 
-        
     }
 }

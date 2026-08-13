@@ -9,8 +9,11 @@ namespace LoReg.Application.DTO_s
     public class UserResponseDto
     {
         public int Id { get; set; }
-        public string? Username { get; set; }
-        public string? Email { get; set; }
+        public string FullName { get; set; } = default!;
+        public string Username { get; set; } = default!;
+        public DateTime DateOfBirth { get; set; }
+        public string Gender { get; set; } = default!;
+        public string Role { get; set; } = default!;
         public DateTime CreatedAt { get; set; }
     }
 }
