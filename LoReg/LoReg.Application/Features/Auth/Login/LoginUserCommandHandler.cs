@@ -2,10 +2,12 @@
 using LoReg.Application.Features.Auth.Common;
 using LoReg.Application.Interfaces;
 using LoReg.Domain.Exceptions;
+using LoReg.Domain.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Headers;
 using System.Security.Authentication;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,32 +16,49 @@ namespace LoReg.Application.Features.Auth.Login
 {
     public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, AuthResponseDto>
     {
-        private readonly IIdentityService _identityService;
+        private readonly IUserRepository _userRepository;
+        private readonly IPasswordHasher _passwordHasher;
         private readonly ITokenGenerationHelper _tokenGenerationHelper;
 
-        public LoginUserCommandHandler(IIdentityService identityService, ITokenGenerationHelper tokenGenerationHelper)
+        private const int MaxFailedAttempts = 5;
+        private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+
+        public LoginUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenGenerationHelper tokenGenerationHelper)
         {
-            _identityService = identityService;
+            _userRepository = userRepository;
+            _passwordHasher = passwordHasher;   
             _tokenGenerationHelper = tokenGenerationHelper;
         }
 
         public async Task<AuthResponseDto> Handle(LoginUserCommand request, CancellationToken cancellationToken)
         {
-            var checkResult = await _identityService.CheckPasswordAsync(request.Username, request.Password);
-
-            switch (checkResult.Status)
+            var user = await _userRepository.GetByUsernameAsync(request.Username);
+            if(user==null || !user.IsActive)
             {
-                case PasswordCheckStatus.Failed:
-                    throw new InvalidCredentialException();
-                case PasswordCheckStatus.LockedOut:
-                    throw new AccountLockedOutException();
+                throw new ResultException(ErrorCode.InvalidCredentials, "İstifadəçi adı və ya şifrə yanlışdır.");
             }
 
-            var user = await _identityService.FindByUsernameAsync(request.Username);    
-            if(user == null)
+            if(user.IsLockedOut)
             {
-                throw new InvalidCredentialException();
-            }   
+                throw new ResultException(ErrorCode.AccountLockedOut, "Çoxsaylı yanlış cəhd! Hesabınız 15 dəqiqəlik bloklandı.");
+            }
+
+            var isValid = _passwordHasher.Verify(request.Password, user.PasswordHash);
+            if(!isValid)
+            {
+                user.AccessFailedCount++;
+                if(user.AccessFailedCount >= MaxFailedAttempts)
+                {
+                    user.LockoutEnd = DateTime.UtcNow.Add(LockoutDuration);
+                    user.AccessFailedCount = 0;
+                }
+                await _userRepository.UpdateAsync(user);
+                throw new ResultException(ErrorCode.InvalidCredentials, "İstifadəçi adı və ya şifrə yanlışdır.");
+            }
+
+            user.AccessFailedCount = 0;
+            user.LockoutEnd = null;
+            await _userRepository.UpdateAsync(user); 
 
             return await _tokenGenerationHelper.GenerateAuthResponseAsync(user);
         }

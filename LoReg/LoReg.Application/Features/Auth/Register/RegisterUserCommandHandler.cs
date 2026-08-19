@@ -3,6 +3,7 @@ using LoReg.Application.DTO_s;
 using LoReg.Application.Interfaces;
 using LoReg.Domain.Entities;
 using LoReg.Domain.Exceptions;
+using LoReg.Domain.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -14,39 +15,53 @@ namespace LoReg.Application.Features.Auth.Register
 {
     public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, UserResponseDto>
     {
-        private readonly IIdentityService _identityService;
-
-        public RegisterUserCommandHandler(IIdentityService identityService)
+        private readonly IUserRepository _userRepository;
+        private readonly IGenderRepository _genderRepository;
+        private readonly IPasswordHasher _passwordHasher;
+        public RegisterUserCommandHandler(IUserRepository repository, IGenderRepository genderRepository, IPasswordHasher passwordHasher)
         {
-            _identityService = identityService;
+            _userRepository = repository;
+            _genderRepository = genderRepository;
+            _passwordHasher = passwordHasher;
         }
 
         public async Task<UserResponseDto> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
-            var createRequest = new CreateUserRequest
+            var existsByEmail = await _userRepository.ExistsByEmailAsync(request.Email);
+            if (existsByEmail)
             {
-                FullName = request.Fullname,
-                DateOfBirth = request.DateOfBirth,
-                Gender = request.Gender,
-                Username = request.Username,
-                Password = request.Password,
-                Role = Roles.Patient
-            };
-
-            var result = await _identityService.CreateUserAsync(createRequest);
-
-            if(!result.Succeeded)
-            {
-                if(result.DuplicateUsername)
-                {
-                    throw new UsernameAlreadyExistsException(request.Username);
-                }
-                throw new ArgumentException(string.Join("; ", result.Errors)); 
+                throw new ResultException(ErrorCode.UserAlreadyExists, $"'{request.Email}' istifadəçi adı artıq mövcuddur.");
             }
 
-            var user = await _identityService.FindByIdAsync(result.UserId);
+            var existsByUsername = await _userRepository.ExistsByUsernameAsync(request.Username);  
+            if(existsByUsername)
+            {
+                throw new ResultException(ErrorCode.UserNameAlreadyExists, $"'{request.Username}' email-i ilə istifadəçi artıq mövcuddur.");
+            }
 
-            return user!;
+            var gender = await _genderRepository.GetByIdAsync(request.GenderId);
+            if(gender == null)
+            {
+                throw new ResultException(ErrorCode.ValidationError, "Seçilmiş cins dəyəri etibarsızdır.");
+            }
+
+            var user = new User
+            {
+                FullName = request.Fullname,
+                UserName = request.Username,
+                Email = request.Email,
+                DateOfBirth = DateTime.SpecifyKind(request.DateOfBirth, DateTimeKind.Utc),
+                GenderId = request.GenderId,
+                Gender = gender,
+                PasswordHash = _passwordHasher.HashPassword(request.Password),
+                Role = Roles.Patient,
+                CreatedAt = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            await _userRepository.AddAsync(user);   
+            
+            return UserMapper.ToDto(user);
         }
     }
 }

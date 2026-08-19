@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using LoReg.Domain.Entities;
 
-namespace LoReg.Domain.Repositories.Interfaces
+namespace LoReg.Domain.Repositories
 {
     public interface IRefreshTokenRepository
     {

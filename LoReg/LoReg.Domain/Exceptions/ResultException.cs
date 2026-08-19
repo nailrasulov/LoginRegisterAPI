@@ -6,11 +6,12 @@ using System.Threading.Tasks;
 
 namespace LoReg.Domain.Exceptions
 {
-    public class AccountLockedOutException : Exception
+    public class ResultException : Exception
     {
-        public AccountLockedOutException() : base("Çoxsaylı yanlış cəhd! Hesabınız 15 dəqiqəlik bloklandı.")
+        public ErrorCode Code { get; }
+        public ResultException(ErrorCode code, string message) : base(message)
         {
-            
+            Code = code;
         }
     }
 }

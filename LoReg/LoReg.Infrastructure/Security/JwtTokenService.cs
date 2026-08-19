@@ -26,8 +26,8 @@ namespace LoReg.Infrastructure.Security
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
-                new Claim(ClaimTypes.Name, fullName),
-                new Claim("username", username),
+                new Claim(ClaimTypes.Name, username),
+                new Claim("FullName", fullName),
                 new Claim(ClaimTypes.Role, role),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };

@@ -1,4 +1,4 @@
-﻿using LoReg.Domain.Repositories.Interfaces;
+﻿using LoReg.Domain.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;

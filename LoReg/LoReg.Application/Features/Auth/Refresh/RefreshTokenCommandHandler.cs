@@ -2,7 +2,7 @@
 using LoReg.Application.Features.Auth.Common;
 using LoReg.Application.Interfaces;
 using LoReg.Domain.Exceptions;
-using LoReg.Domain.Repositories.Interfaces;
+using LoReg.Domain.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -15,16 +15,16 @@ namespace LoReg.Application.Features.Auth.Refresh
     public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, AuthResponseDto>
     {
         private readonly IRefreshTokenRepository _refreshTokenRepository;
-        private readonly IIdentityService _identityService;
+        private readonly IUserRepository _userRepository;
         private readonly ITokenGenerationHelper _tokenGenerationHelper;
 
         public RefreshTokenCommandHandler(
             IRefreshTokenRepository refreshTokenRepository,
-            IIdentityService identityService,
+            IUserRepository userRepository,
             ITokenGenerationHelper tokenGenerationHelper)
         {
             _refreshTokenRepository = refreshTokenRepository;
-            _identityService = identityService;
+            _userRepository = userRepository;
             _tokenGenerationHelper = tokenGenerationHelper;
         }
         public async Task<AuthResponseDto> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
@@ -32,7 +32,9 @@ namespace LoReg.Application.Features.Auth.Refresh
             var existingToken = await _refreshTokenRepository.GetByTokenAsync(request.RefreshToken);
 
             if (existingToken is null)
-                throw new InvalidRefreshTokenException();
+            {
+                throw new ResultException(ErrorCode.InvalidRefreshToken, "Refresh token etibarsızdır və ya vaxtı bitib.");
+            }
 
             if (existingToken.IsRevoked)
             {
@@ -43,21 +45,19 @@ namespace LoReg.Application.Features.Auth.Refresh
                     await _refreshTokenRepository.UpdateAsync(token);
                 }
 
-                throw new RefreshTokenReuseException();
+                throw new ResultException(ErrorCode.RefreshTokenReuse, "Refresh token artıq istifadə olunub. Bütün sessiyalar ləğv edildi.");
             }
 
             if (existingToken.IsExpired)
-                throw new InvalidRefreshTokenException();
+                throw new ResultException(ErrorCode.InvalidRefreshToken ,"Refresh token etibarsızdır və ya vaxtı bitib.");
 
-            var user = await _identityService.FindByIdAsync(existingToken.UserId);
+            var user = await _userRepository.GetByIdAsync(existingToken.UserId);
             if (user is null)
-                throw new InvalidRefreshTokenException();
+                throw new ResultException(ErrorCode.InvalidRefreshToken, "Refresh token etibarsızdır və ya vaxtı bitib.");
 
-          
             existingToken.IsRevoked = true;
             await _refreshTokenRepository.UpdateAsync(existingToken);
 
-         
             return await _tokenGenerationHelper.GenerateAuthResponseAsync(user);
         }
     }

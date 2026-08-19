@@ -11,7 +11,8 @@ namespace LoReg.Application.Features.Admin.CreateDoctor
     public record CreateDoctorCommand(
         string FullName,
         DateTime DateOfBirth,
-        string Gender,
+        int GenderId,
         string Username,
+        string Email,
         string Password) : IRequest<UserResponseDto>;
 }
