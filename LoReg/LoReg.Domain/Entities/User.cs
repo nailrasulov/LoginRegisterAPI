@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -28,5 +29,9 @@ namespace LoReg.Domain.Entities
 
         public string? PasswordResetToken { get; set; } 
         public DateTime? PasswordResetTokenExpiresAt { get; set; }
+
+        public bool EmailConfirmed { get; set; } = false;
+        public string? EmailConfirmationToken { get; set; }
+        public DateTime? EmailConfirmationTokenExpiresAt { get; set; }  
     }
 }

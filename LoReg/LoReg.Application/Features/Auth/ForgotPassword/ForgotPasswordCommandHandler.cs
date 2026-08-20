@@ -47,7 +47,7 @@ namespace LoReg.Application.Features.Auth.ForgotPassword
             var encodedToken = HttpUtility.UrlEncode(token);
             var resetlink = $"{_frontendSettings.BaseUrl}/reset-password?userId={user.Id}&token={encodedToken};";
 
-            await _emailService.SendPasswordResetLinkAsync(user.Email, user.FullName, resetlink);
+            await _emailService.SendPasswordResetEmailAsync(user.Email, user.FullName, resetlink);
         }
 
         private static string GenerateSecureToken()

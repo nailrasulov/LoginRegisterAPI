@@ -43,6 +43,9 @@ namespace LoReg.API.Middlewares
             ErrorCode.InvalidResetToken => HttpStatusCode.BadRequest,   
             ErrorCode.ValidationError => HttpStatusCode.BadRequest,   
             ErrorCode.NotFound => HttpStatusCode.NotFound,
+            ErrorCode.EmailNotConfirmed => HttpStatusCode.Forbidden, //403
+            ErrorCode.EmailAlreadyConfirmed => HttpStatusCode.BadRequest,
+            ErrorCode.InvalidConfirmationToken => HttpStatusCode.BadRequest, 
             _ => HttpStatusCode.BadRequest,
         };
 

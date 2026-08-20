@@ -26,6 +26,8 @@ namespace LoReg.Infrastructure.Persistence.Configurations
 
             builder.Property(u => u.Role).IsRequired().HasMaxLength(20);
 
+            builder.Property(u => u.EmailConfirmationToken).HasMaxLength(512);
+
             builder.HasOne(u => u.Gender)
                 .WithMany()
                 .HasForeignKey(u => u.GenderId)

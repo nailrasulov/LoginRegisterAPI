@@ -38,6 +38,7 @@ namespace LoReg.Infrastructure.Persistence
                 DateOfBirth = DateTime.SpecifyKind(new DateTime(1990, 1, 1), DateTimeKind.Utc),
                 Role = Roles.Admin,
                 CreatedAt = DateTime.UtcNow,
+                EmailConfirmed = true,
                 IsActive = true
             };
 

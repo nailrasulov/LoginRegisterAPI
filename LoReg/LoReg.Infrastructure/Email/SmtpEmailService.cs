@@ -23,7 +23,7 @@ namespace LoReg.Infrastructure.Email
             _smtpSettings = smtpSettings.Value;
         }
 
-        public async Task SendPasswordResetLinkAsync(string toEmail, string fullName, string resetLink)
+        public async Task SendPasswordResetEmailAsync(string toEmail, string fullName, string resetLink)
         {
             try
             {
@@ -55,6 +55,55 @@ namespace LoReg.Infrastructure.Email
             }
         }
 
+        public async Task SendEmailConfirmationAsync(string toEmail, string fullName, string confirmationLink)
+        {
+            try
+            {
+                using var client = new SmtpClient(_smtpSettings.Host, _smtpSettings.Port)
+                {
+                    Credentials = new NetworkCredential(_smtpSettings.Username, _smtpSettings.Password),
+                    EnableSsl = true
+                };
+
+                var message = new MailMessage
+                {
+                    From = new MailAddress(_smtpSettings.FromEmail, _smtpSettings.FromName),
+                    Subject = "Email ünvanınızı təsdiqləyin",
+                    Body = BuildConfirmationEmailBody(fullName, confirmationLink),
+                    IsBodyHtml = true
+                };
+                message.To.Add(toEmail);
+
+                await client.SendMailAsync(message);
+                _logger.LogInformation("Email confirmation göndərildi: {Email}", toEmail);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Email confirmation göndərilə bilmədi: {Email}", toEmail);
+                throw;
+            }
+        }
+
+        private static string BuildConfirmationEmailBody(string fullName, string confirmationLink)
+        {
+            return $@"
+        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
+            <h2 style='color: #4F46E5;'>Salam, {fullName}</h2>
+            <p>Diabetes Management System-ə xoş gəldiniz! Qeydiyyatı tamamlamaq üçün email ünvanınızı təsdiqləyin:</p>
+            <a href='{confirmationLink}' 
+               style='display: inline-block; padding: 12px 24px; background-color: #4F46E5; 
+                      color: white; text-decoration: none; border-radius: 8px; margin: 16px 0;'>
+                Email-i təsdiqlə
+            </a>
+            <p style='color: #666; font-size: 14px;'>
+                Bu link <strong>24 saat</strong> ərzində aktivdir.
+            </p>
+            <p style='color: #666; font-size: 14px;'>
+                Əgər bu qeydiyyatı siz etməmisinizsə, bu email-i nəzərə almayın.
+            </p>
+        </div>";
+        }
+
         private static string BuildEmailBody(string fullName, string resetLink)
         {
             return $@"
@@ -75,6 +124,6 @@ namespace LoReg.Infrastructure.Email
                     hesabınızda heç bir dəyişiklik edilməyəcək.
                 </p>
             </div>";
-        }
+        } 
     }
 }

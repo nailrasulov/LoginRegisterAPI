@@ -56,6 +56,11 @@ namespace LoReg.Application.Features.Auth.Login
                 throw new ResultException(ErrorCode.InvalidCredentials, "İstifadəçi adı və ya şifrə yanlışdır.");
             }
 
+            if(!user.EmailConfirmed)
+            {
+                throw new ResultException(ErrorCode.EmailNotConfirmed, "Email ünvanınız təsdiqlənməyib. Zəhmət olmasa email-inizi yoxlayın.");
+            }
+
             user.AccessFailedCount = 0;
             user.LockoutEnd = null;
             await _userRepository.UpdateAsync(user); 

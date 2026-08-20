@@ -13,7 +13,7 @@ namespace LoReg.Domain.Repositories
         Task<User?> GetByEmailAsync(string email);
         Task<User?> GetByUsernameAsync(string username);
         Task<bool> ExistsByUsernameAsync(string username);
-        Task<bool> ExistsByEmailAsync(string email);
+        Task<bool> ExistsByEmailAsync(string email);//value object
         Task AddAsync(User user);
         Task UpdateAsync(User user);    
     }

@@ -1,12 +1,14 @@
 ﻿using System.Security.Claims;
 using LoReg.Application.Common;
 using LoReg.Application.DTO_s;
+using LoReg.Application.Features.Auth.ConfirmEmail;
 using LoReg.Application.Features.Auth.ForgotPassword;
 using LoReg.Application.Features.Auth.Login;
 using LoReg.Application.Features.Auth.Logout;
 using LoReg.Application.Features.Auth.Me;
 using LoReg.Application.Features.Auth.Refresh;
 using LoReg.Application.Features.Auth.Register;
+using LoReg.Application.Features.Auth.ResendConfirmation;
 using LoReg.Application.Features.Auth.ResetPassword;
 using LoReg.Application.Interfaces;
 using MediatR;
@@ -68,6 +70,21 @@ namespace LoReg.API.Controllers
 
             var result = await _mediator.Send(new GetMeQuery(userId));
             return Ok(BaseResponse<UserResponseDto>.SuccessResponse(result));
+        }
+
+        [HttpPost("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail(ConfirmEmailCommand command)
+        {
+            await _mediator.Send(command);
+            return Ok(BaseResponse.SuccessResponse("Email ünvanınız uğurla təsdiqləndi."));
+        }
+
+        [HttpPost("resend-confirmation")]
+        public async Task<IActionResult> ResendConfirmation(ResendConfirmationCommand command)
+        {
+            await _mediator.Send(command);
+            return Ok(BaseResponse.SuccessResponse("Əgər bu email ünvanı sistemdə mövcuddursa və təsdiqlənməyibsə, yeni link göndərildi."));
+
         }
 
         [HttpPost("forgot-password")]

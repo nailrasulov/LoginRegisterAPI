@@ -16,6 +16,9 @@ namespace LoReg.Domain.Exceptions
         RefreshTokenReuse,
         InvalidResetToken,
         ValidationError,
-        NotFound
+        NotFound,
+        EmailNotConfirmed,
+        InvalidConfirmationToken,
+        EmailAlreadyConfirmed
     }
 }

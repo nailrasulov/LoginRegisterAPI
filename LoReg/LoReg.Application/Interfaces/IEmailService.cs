@@ -9,6 +9,7 @@ namespace LoReg.Application.Interfaces
 {
     public interface IEmailService
     {
-        Task SendPasswordResetLinkAsync(string toEmail, string fullName, string resetLink);
+        Task SendPasswordResetEmailAsync(string toEmail, string fullName, string resetLink);
+        Task SendEmailConfirmationAsync(string toEmail, string fullName, string confirmationLink);
     }
 }
