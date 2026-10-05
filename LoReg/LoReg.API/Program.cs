@@ -54,7 +54,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "CleanArch API", Version = "v1" });
+    options.SwaggerDoc("v1", new OpenApiInfo { Title ="RTH Monitoring System API", Version = "v1" });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {

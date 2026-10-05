@@ -21,16 +21,19 @@ namespace LoReg.Application.Features.Admin.CreateAdmin
                 .LessThan(DateTime.UtcNow.Date)
                     .WithMessage("Seçilmiş doğum tarixi gələcək tarix ola bilməz.");
 
-            RuleFor(x => x.Gender)
-                .NotEmpty().WithMessage("Zəhmət olmasa cinsi seçin.")
-                .Must(g => g is "Kişi" or "Qadın")
-                    .WithMessage("Cins 'Kişi' və ya 'Qadın' olmalıdır.");
+            RuleFor(x => x.GenderId)
+                .NotEmpty().WithMessage("Zəhmət olmasa cinsinizi seçin.")
+                .Must(id => id is 1 or 2).WithMessage("Cins üçün etibarlı dəyər seçilməlidir.");
 
             RuleFor(x => x.Username)
                 .NotEmpty().WithMessage("Zəhmət olmasa istifadəçi adını daxil edin.")
                 .MinimumLength(3).WithMessage("İstifadəçi adı minimum 3 xarakter olmalıdır.")
                 .Matches(@"^[a-zA-Z0-9_]+$")
                     .WithMessage("İstifadəçi adında xüsusi simvollar və ya boşluq istifadə edilə bilməz.");
+
+            RuleFor(x => x.Email)
+                .NotEmpty().WithMessage("Zəhmət olmasa e-poçt ünvanınızı daxil edin.")
+                .EmailAddress().WithMessage("E-poçt ünvanı formatı yanlışdır.");
 
             RuleFor(x => x.Password)
                 .NotEmpty().WithMessage("Zəhmət olmasa şifrəni daxil edin.")

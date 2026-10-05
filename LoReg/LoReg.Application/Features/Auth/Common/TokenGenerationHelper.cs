@@ -1,7 +1,7 @@
 ﻿using LoReg.Application.DTO_s;
 using LoReg.Application.Interfaces;
 using LoReg.Domain.Entities;
-using LoReg.Domain.Repositories.Interfaces;
+using LoReg.Domain.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,9 +21,9 @@ namespace LoReg.Application.Features.Auth.Common
             _tokenService = tokenService;
         }
 
-        public async Task<AuthResponseDto> GenerateAuthResponseAsync(UserResponseDto user)
+        public async Task<AuthResponseDto> GenerateAuthResponseAsync(User user)
         {
-            var accessToken = _tokenService.GenerateAccessToken(user.Id, user.Username, user.FullName, user.Role);
+            var accessToken = _tokenService.GenerateAccessToken(user.Id, user.UserName, user.FullName, user.Role);
             var refreshTokenValue = _tokenService.GenerateRefreshToken();
 
             var refreshToken = new RefreshToken
@@ -41,7 +41,6 @@ namespace LoReg.Application.Features.Auth.Common
             {
                 AccessToken = accessToken,
                 RefreshToken = refreshTokenValue,
-                User = user
             };
         }
     }

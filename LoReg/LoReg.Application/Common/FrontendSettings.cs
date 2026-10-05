@@ -4,11 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace LoReg.Domain.Enums
+namespace LoReg.Application.Common
 {
-    public enum Gender
+    public class FrontendSettings
     {
-        Kişi = 1,
-        Qadın = 2
+        public string BaseUrl { get; set; }
     }
 }

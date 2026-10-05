@@ -10,6 +10,5 @@ namespace LoReg.Application.DTO_s
     {
         public string AccessToken { get; set; } = default!;
         public string RefreshToken { get; set; } = default!;
-        public UserResponseDto User { get; set; } = default!;
     }
 }

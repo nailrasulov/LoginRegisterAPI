@@ -12,8 +12,9 @@ namespace LoReg.Application.Features.Auth.Register
     public record RegisterUserCommand(
         string Fullname,
         DateTime DateOfBirth,
-        string Gender,
+        int GenderId,
         string Username,
+        string Email,
         string Password,
         string ConfirmPassword) : IRequest<UserResponseDto>;
 }

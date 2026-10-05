@@ -1,7 +1,7 @@
 ﻿using LoReg.Application.Common;
-using LoReg.Domain.Enums;
-using LoReg.Infrastructure.Identity;
-using Microsoft.AspNetCore.Identity;
+using LoReg.Application.Interfaces;
+using LoReg.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -17,59 +17,33 @@ namespace LoReg.Infrastructure.Persistence
         {
             using var scope = serviceProvider.CreateScope();
 
-            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>(); 
 
-            await SeedRolesAsync(roleManager);
-            await SeedUsersAsync(userManager);
-        }
-
-        private static async Task SeedRolesAsync(RoleManager<IdentityRole<int>> roleManager)
-        {
-            var roles = new[] { Roles.Patient, Roles.Doctor, Roles.Admin};
-
-            foreach (var role in roles)
-            {
-                var exists = await roleManager.RoleExistsAsync(role);
-                if(!exists)
-                {
-                    await roleManager.CreateAsync(new IdentityRole<int>(role));
-                }
-            }
-        }
-
-        private static async Task SeedUsersAsync(UserManager<AppUser> userManager)
-        {
-            const string adminUsername = "admin";
-            const string adminPassword = "Admin@123";
-
-            var existingAdmin = await userManager.FindByNameAsync(adminUsername);  
-            if(existingAdmin is not null)
+            var adminExists = await context.Users.AnyAsync(u => u.UserName == "admin");
+            if(adminExists)
             {
                 return;
             }
 
-            var admin = new AppUser
+            var manGender = await context.Genders.FirstOrDefaultAsync(g => g.Name == "Man");
+
+            var admin = new User
             {
-                UserName = adminUsername,
+                UserName = "admin",
+                Email = "admin@diabetes-system.az",
                 FullName = "System Administrator",
-                DateOfBirth = DateTime.SpecifyKind(new DateTime(2005, 09, 19), DateTimeKind.Utc),
-                Gender = Gender.Kişi,
+                PasswordHash = passwordHasher.HashPassword("Admin123!"),
+                GenderId = manGender.Id,
+                DateOfBirth = DateTime.SpecifyKind(new DateTime(1990, 1, 1), DateTimeKind.Utc),
+                Role = Roles.Admin,
                 CreatedAt = DateTime.UtcNow,
+                EmailConfirmed = true,
                 IsActive = true
             };
 
-            var result = await userManager.CreateAsync(admin, adminPassword);
-            if (result.Succeeded)
-            {
-                await userManager.AddToRoleAsync(admin, Roles.Admin);
-            }
-            else
-            {
-                throw new InvalidOperationException(
-                $"Admin seed zamanı xəta baş verdi: {string.Join("; ", result.Errors.Select(e => e.Description))}");
-            }
+            context.Users.Add(admin);   
+            await context.SaveChangesAsync();
         }
-
     }
 }

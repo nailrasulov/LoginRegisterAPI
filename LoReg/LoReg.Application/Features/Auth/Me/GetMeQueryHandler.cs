@@ -1,6 +1,8 @@
-﻿using LoReg.Application.DTO_s;
+﻿using LoReg.Application.Common;
+using LoReg.Application.DTO_s;
 using LoReg.Application.Interfaces;
 using LoReg.Domain.Exceptions;
+using LoReg.Domain.Repositories;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -13,21 +15,21 @@ namespace LoReg.Application.Features.Auth.Me
 {
     public class GetMeQueryHandler : IRequestHandler<GetMeQuery, UserResponseDto>
     {
-        private readonly IIdentityService _identityService;
+        private readonly  IUserRepository _userRepository;
 
-        public GetMeQueryHandler(IIdentityService identityService)
+        public GetMeQueryHandler(IUserRepository userRepository)
         {
-            _identityService = identityService;
+            _userRepository = userRepository;
         }
 
         public async Task<UserResponseDto> Handle(GetMeQuery request, CancellationToken cancellationToken)
         {
-            var user = await _identityService.FindByIdAsync(request.UserId);
+            var user = await _userRepository.GetByIdAsync(request.UserId);
 
-            if (user is null)
-                throw new InvalidCredentialsException();
+            if (user == null)
+                throw new ResultException(ErrorCode.InvalidCredentials, "İstifadəçi tapılmadı.");
 
-            return user;
+            return UserMapper.ToDto(user);
         }
     }
 }

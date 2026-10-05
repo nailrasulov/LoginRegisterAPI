@@ -11,7 +11,8 @@ namespace LoReg.Application.Features.Admin.CreateAdmin
     public record CreateAdminCommand(
         string FullName,
         DateTime DateOfBirth,
-        string Gender,
+        int GenderId,
+        string Email,
         string Username,
         string Password
     ) : IRequest<UserResponseDto>;

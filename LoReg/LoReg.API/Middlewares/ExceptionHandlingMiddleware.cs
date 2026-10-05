@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Text.Json;
+using LoReg.Application.Common;
 using LoReg.Domain.Exceptions;
 
 namespace LoReg.API.Middlewares
@@ -20,33 +21,39 @@ namespace LoReg.API.Middlewares
             {
                 await _next(context);
             }
+            catch(ResultException ex)
+            {
+                await WriteResponseAsync(context, MapStatusCode(ex.Code), BaseResponse.FailResponse(ex.Message));
+            }
             catch(Exception ex)
             {
                 _logger.LogError(ex, "Gozlenilmez xeta bas verdi");
-                await HandleExceptionAsync(context, ex);
+                await WriteResponseAsync(context, HttpStatusCode.InternalServerError, BaseResponse.FailResponse("Daxili server xətası baş verdi."));
             }
         }
 
-        private static Task HandleExceptionAsync(HttpContext context, Exception exception)
+        private static HttpStatusCode MapStatusCode(ErrorCode code) => code switch
         {
-            var (statusCode, message) = exception switch 
-            {
-                UserAlreadyExistsException => (HttpStatusCode.Conflict, exception.Message),
-                UsernameAlreadyExistsException => (HttpStatusCode.Conflict, exception.Message),
-                InvalidCredentialsException => (HttpStatusCode.Unauthorized, exception.Message),
-                AccountLockedOutException => (HttpStatusCode.Unauthorized, exception.Message),
-                InvalidRefreshTokenException => (HttpStatusCode.BadRequest, exception.Message),
-                RefreshTokenReuseException => (HttpStatusCode.Unauthorized, exception.Message),
-                ArgumentException => (HttpStatusCode.BadRequest, exception.Message),  
-                _ => (HttpStatusCode.InternalServerError, "Daxili server xetasi bas verdi")
-            };
+            ErrorCode.UserAlreadyExists => HttpStatusCode.Conflict,
+            ErrorCode.UserNameAlreadyExists => HttpStatusCode.Conflict,
+            ErrorCode.InvalidCredentials => HttpStatusCode.Unauthorized,
+            ErrorCode.AccountLockedOut => HttpStatusCode.Unauthorized,
+            ErrorCode.InvalidRefreshToken => HttpStatusCode.Unauthorized,   
+            ErrorCode.RefreshTokenReuse => HttpStatusCode.Unauthorized,   
+            ErrorCode.InvalidResetToken => HttpStatusCode.BadRequest,   
+            ErrorCode.ValidationError => HttpStatusCode.BadRequest,   
+            ErrorCode.NotFound => HttpStatusCode.NotFound,
+            ErrorCode.EmailNotConfirmed => HttpStatusCode.Forbidden, //403
+            ErrorCode.EmailAlreadyConfirmed => HttpStatusCode.BadRequest,
+            ErrorCode.InvalidConfirmationToken => HttpStatusCode.BadRequest, 
+            _ => HttpStatusCode.BadRequest,
+        };
 
-            context.Response.ContentType = "application/json";  
+        private static Task WriteResponseAsync(HttpContext context, HttpStatusCode statusCode, object response)
+        {
+            context.Response.ContentType = "application/json";
             context.Response.StatusCode = (int)statusCode;
-
-            var result = JsonSerializer.Serialize(new { error = message });
-            return context.Response.WriteAsync(result); 
-
+            return context.Response.WriteAsync(JsonSerializer.Serialize(response));
         }
 
     }

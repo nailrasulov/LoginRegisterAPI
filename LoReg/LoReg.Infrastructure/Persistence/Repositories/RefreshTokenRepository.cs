@@ -1,5 +1,5 @@
 ﻿using LoReg.Domain.Entities;
-using LoReg.Domain.Repositories.Interfaces;
+using LoReg.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace LoReg.Infrastructure.Persistence
+namespace LoReg.Infrastructure.Persistence.Repositories
 {
     public class RefreshTokenRepository : IRefreshTokenRepository
     {

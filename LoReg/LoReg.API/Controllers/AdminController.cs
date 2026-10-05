@@ -1,4 +1,6 @@
-﻿using LoReg.Application.Features.Admin.CreateAdmin;
+﻿using LoReg.Application.Common;
+using LoReg.Application.DTO_s;
+using LoReg.Application.Features.Admin.CreateAdmin;
 using LoReg.Application.Features.Admin.CreateDoctor;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -23,14 +25,14 @@ namespace LoReg.API.Controllers
         public async Task<IActionResult> CreateDoctor(CreateDoctorCommand command)
         {
             var result = await _mediator.Send(command);
-            return Ok(result);
+            return Ok(BaseResponse<UserResponseDto>.SuccessResponse(result));
         }
 
         [HttpPost("admins")]
         public async Task<IActionResult> CreateAdmin(CreateAdminCommand command)
         {
             var result = await _mediator.Send(command);
-            return Ok(result);
+            return Ok(BaseResponse<UserResponseDto>.SuccessResponse(result));
         }
     }
 }
